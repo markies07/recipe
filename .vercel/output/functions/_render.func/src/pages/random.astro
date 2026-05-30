@@ -1,0 +1,13 @@
+---
+import { supabase } from '../lib/supabase';
+
+const { data } = await supabase.from('recipes').select('id');
+const ids = (data ?? []).map(r => r.id as string);
+
+if (ids.length === 0) {
+  return Astro.redirect('/');
+}
+
+const pick = ids[Math.floor(Math.random() * ids.length)];
+return Astro.redirect(`/recipes/${pick}`);
+---

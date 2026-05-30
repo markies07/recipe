@@ -1,0 +1,180 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TikTokEmbed from '../../components/TikTokEmbed.astro';
+import { supabase, type Recipe } from '../../lib/supabase';
+
+const { id } = Astro.params;
+
+const { data, error } = await supabase
+  .from('recipes')
+  .select('*')
+  .eq('id', id)
+  .maybeSingle();
+
+if (!data) {
+  return new Response(null, { status: 404, statusText: 'Recipe not found' });
+}
+
+const r: Recipe = data;
+const ingredients = (r.ingredients ?? '').split('\n').map(s => s.trim()).filter(Boolean);
+const instructions = (r.instructions ?? '').split('\n').map(s => s.trim()).filter(Boolean);
+
+const emojis: Record<string, string> = {
+  Ulam: '🍗', Sabaw: '🍲', Pancit: '🍜', Kakanin: '🍡',
+  Dessert: '🍰', Merienda: '🥟', Almusal: '🍳', Inumin: '🥤',
+};
+const emoji = emojis[r.category] ?? '🌸';
+---
+
+<Layout title={`${r.title} — Lutuin Natin`} description={r.description ?? undefined}>
+  <article class="bg-white rounded-4xl shadow-cute overflow-hidden -mx-1 sm:mx-0">
+    <div class="aspect-[4/3] sm:aspect-[16/8] overflow-hidden bg-gradient-to-br from-coral-100 to-peach-100 relative">
+      {r.image_url ? (
+        <img src={r.image_url} alt={r.title} class="w-full h-full object-cover" />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center text-8xl opacity-70">{emoji}</div>
+      )}
+      <a href="/" class="no-print absolute top-4 left-4 w-10 h-10 flex items-center justify-center bg-white/95 backdrop-blur rounded-full shadow-cute text-ink hover:scale-105 transition">
+        ←
+      </a>
+      <div class="no-print absolute top-4 right-4 flex gap-2" data-auth-only style="display:none">
+        <a href={`/edit/${r.id}`} class="w-10 h-10 flex items-center justify-center bg-white/95 backdrop-blur rounded-full shadow-cute hover:scale-105 transition" title="Edit">
+          ✏️
+        </a>
+        <button id="delete-btn" class="w-10 h-10 flex items-center justify-center bg-white/95 backdrop-blur rounded-full shadow-cute hover:scale-105 transition" title="Delete" data-id={r.id}>
+          🗑️
+        </button>
+      </div>
+    </div>
+
+    <div class="p-5 sm:p-8">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="bg-coral-100 text-coral-500 text-xs font-display font-semibold px-3 py-1 rounded-full">
+          {emoji} {r.category}
+        </span>
+        {r.tags?.map(tag => (
+          <span class="bg-cream-200 text-ink-light text-xs px-2.5 py-1 rounded-full">#{tag}</span>
+        ))}
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-4xl font-semibold text-ink mb-2 leading-tight">
+        {r.title}
+      </h1>
+      {r.description && (
+        <p class="text-base text-ink-light mb-5 leading-relaxed">{r.description}</p>
+      )}
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+        {r.prep_time && (
+          <div class="bg-coral-100 rounded-2xl p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-coral-500 font-display font-semibold">Prep</p>
+            <p class="font-display font-semibold text-ink mt-0.5">{r.prep_time}</p>
+          </div>
+        )}
+        {r.cook_time && (
+          <div class="bg-peach-100 rounded-2xl p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-peach-400 font-display font-semibold">Cook</p>
+            <p class="font-display font-semibold text-ink mt-0.5">{r.cook_time}</p>
+          </div>
+        )}
+        {r.servings && (
+          <div class="bg-mint-100 rounded-2xl p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-emerald-700 font-display font-semibold">Servings</p>
+            <p class="font-display font-semibold text-ink mt-0.5">{r.servings}</p>
+          </div>
+        )}
+        {r.difficulty && (
+          <div class="bg-butter-100 rounded-2xl p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-amber-600 font-display font-semibold">Level</p>
+            <p class="font-display font-semibold text-ink mt-0.5">{r.difficulty}</p>
+          </div>
+        )}
+      </div>
+
+      {r.tiktok_url && (
+        <section class="no-print mb-6">
+          <h2 class="font-display text-xl font-semibold text-coral-500 mb-3 flex items-center gap-2">
+            📹 Watch how to cook
+          </h2>
+          <TikTokEmbed url={r.tiktok_url} />
+        </section>
+      )}
+
+      {ingredients.length > 0 && (
+        <section class="mb-6">
+          <h2 class="font-display text-xl font-semibold text-coral-500 mb-3 flex items-center gap-2">
+            🛒 Ingredients
+          </h2>
+          <ul class="space-y-2 bg-cream-50 rounded-2xl p-4">
+            {ingredients.map(item => (
+              <li class="flex items-start gap-2 leading-relaxed">
+                <span class="text-coral-400 mt-0.5">🌸</span>
+                <span class="flex-1">{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {instructions.length > 0 && (
+        <section class="mb-6">
+          <h2 class="font-display text-xl font-semibold text-coral-500 mb-3 flex items-center gap-2">
+            👩‍🍳 Instructions
+          </h2>
+          <ol class="space-y-3">
+            {instructions.map((step, i) => (
+              <li class="bg-white border-2 border-coral-100 rounded-2xl p-4 pl-14 relative shadow-soft leading-relaxed">
+                <span class="absolute left-3 top-3 w-8 h-8 bg-coral-400 text-white font-display font-semibold rounded-full flex items-center justify-center text-sm shadow-cute">
+                  {i + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <div class="no-print mt-8 pt-5 border-t border-coral-100 flex flex-wrap gap-2">
+        <button onclick="window.print()" class="flex-1 sm:flex-none px-4 py-2.5 bg-cream-200 hover:bg-cream-300 text-ink font-display font-medium rounded-full transition text-sm">
+          🖨️ Print
+        </button>
+        <a href="/random" class="flex-1 sm:flex-none px-4 py-2.5 bg-peach-200 hover:bg-peach-300 text-ink font-display font-medium rounded-full transition text-sm text-center">
+          🎲 Another one
+        </a>
+        <a href="/" class="flex-1 sm:flex-none px-4 py-2.5 bg-coral-400 hover:bg-coral-500 text-white font-display font-medium rounded-full transition text-sm text-center">
+          🏠 Home
+        </a>
+      </div>
+    </div>
+  </article>
+</Layout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  async function init() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      document.querySelectorAll<HTMLElement>('[data-auth-only]').forEach(el => {
+        el.style.display = '';
+      });
+    }
+
+    const delBtn = document.getElementById('delete-btn') as HTMLButtonElement | null;
+    delBtn?.addEventListener('click', async () => {
+      const id = delBtn.dataset.id;
+      if (!id) return;
+      if (!confirm('Delete this recipe forever? 🥺')) return;
+      delBtn.disabled = true;
+      const { error } = await supabase.from('recipes').delete().eq('id', id);
+      if (error) {
+        alert('Could not delete: ' + error.message);
+        delBtn.disabled = false;
+        return;
+      }
+      window.location.href = '/';
+    });
+  }
+
+  init();
+</script>

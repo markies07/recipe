@@ -1,53 +1,70 @@
 ---
 interface Props {
-  slug: string;
+  id: string;
   title: string;
-  description?: string;
+  description?: string | null;
   category: string;
   tags: string[];
-  image?: string;
-  cookTime?: string;
-  difficulty?: string;
+  image?: string | null;
+  cookTime?: string | null;
+  difficulty?: string | null;
 }
 
-const { slug, title, description, category, tags, image, cookTime, difficulty } = Astro.props;
-const searchBlob = [title, description, category, ...tags].join(' ').toLowerCase();
+const { id, title, description, category, tags, image, cookTime, difficulty } = Astro.props;
+const searchBlob = [title, description ?? '', category, ...(tags ?? [])].join(' ').toLowerCase();
+
+// rotate cute placeholder backgrounds
+const palettes = ['from-coral-100 to-peach-100', 'from-mint-100 to-butter-100', 'from-lavender-100 to-coral-100', 'from-butter-100 to-peach-100'];
+const palette = palettes[id.charCodeAt(0) % palettes.length];
+
+const emojis: Record<string, string> = {
+  Ulam: '🍗', Sabaw: '🍲', Pancit: '🍜', Kakanin: '🍡',
+  Dessert: '🍰', Merienda: '🥟', Almusal: '🍳', Inumin: '🥤',
+};
+const emoji = emojis[category] ?? '🌸';
 ---
 
 <a
-  href={`/recipes/${slug}`}
-  class="recipe-card group bg-white dark:bg-slate-800 rounded-xl shadow-md hover:shadow-xl transition overflow-hidden flex flex-col"
+  href={`/recipes/${id}`}
+  class="recipe-card group bg-white rounded-3xl shadow-soft hover:shadow-cuter active:scale-[0.98] transition overflow-hidden flex flex-col"
   data-category={category}
   data-search={searchBlob}
-  data-tags={tags.join(',')}
 >
-  <div class="aspect-[4/3] overflow-hidden bg-brand-100 dark:bg-slate-700 relative">
+  <div class={`aspect-[5/3] overflow-hidden bg-gradient-to-br ${palette} relative`}>
     {image ? (
       <img
         src={image}
         alt={title}
         loading="lazy"
-        class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+        class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
       />
     ) : (
-      <div class="w-full h-full flex items-center justify-center text-6xl">🍲</div>
+      <div class="w-full h-full flex items-center justify-center text-6xl opacity-70">{emoji}</div>
     )}
-    <span class="absolute top-2 left-2 bg-brand-600 text-white text-xs font-semibold px-2 py-1 rounded-full">
-      {category}
+    <span class="absolute top-3 left-3 bg-white/90 backdrop-blur text-coral-500 text-xs font-display font-semibold px-3 py-1 rounded-full shadow-soft">
+      {emoji} {category}
     </span>
   </div>
   <div class="p-4 flex-1 flex flex-col">
-    <h3 class="font-display text-xl font-bold text-brand-700 dark:text-brand-300 mb-1 group-hover:underline">
+    <h3 class="font-display text-lg font-semibold text-ink mb-1 group-hover:text-coral-500 transition leading-tight">
       {title}
     </h3>
     {description && (
-      <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 mb-3">
+      <p class="text-sm text-ink-light line-clamp-2 mb-3 leading-snug">
         {description}
       </p>
     )}
-    <div class="mt-auto flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-      {cookTime && <span>⏱️ {cookTime}</span>}
-      {difficulty && <span>· {difficulty}</span>}
+    <div class="mt-auto flex items-center gap-2 text-xs text-ink-soft">
+      {cookTime && (
+        <span class="flex items-center gap-1 bg-coral-100 text-coral-500 px-2 py-1 rounded-full font-medium">
+          ⏱️ {cookTime}
+        </span>
+      )}
+      {difficulty && (
+        <span class="flex items-center gap-1 bg-mint-100 text-emerald-700 px-2 py-1 rounded-full font-medium">
+          {difficulty}
+        </span>
+      )}
     </div>
   </div>
 </a>

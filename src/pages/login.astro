@@ -1,0 +1,126 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Login — Lutuin Natin" showBottomNav={false}>
+  <div class="max-w-sm mx-auto pt-6">
+    <div class="text-center mb-6">
+      <p class="text-5xl mb-2">🍳</p>
+      <h1 class="font-display text-2xl font-semibold text-ink">Welcome back!</h1>
+      <p class="text-ink-light text-sm mt-1">Log in to add and edit your recipes</p>
+    </div>
+
+    <form id="login-form" class="bg-white rounded-3xl shadow-cute p-6 space-y-4">
+      <div>
+        <label class="block font-display font-medium text-sm mb-1.5 text-ink">Email</label>
+        <input id="email" type="email" required placeholder="you@email.com" class="login-input" autocomplete="email" />
+      </div>
+      <div>
+        <label class="block font-display font-medium text-sm mb-1.5 text-ink">Password</label>
+        <input id="password" type="password" required placeholder="••••••••" class="login-input" autocomplete="current-password" minlength="6" />
+      </div>
+
+      <div id="message" class="hidden p-3 rounded-2xl text-sm"></div>
+
+      <button id="login-btn" type="submit" class="w-full bg-coral-400 hover:bg-coral-500 text-white font-display font-medium py-3 rounded-full shadow-cute transition">
+        Log in 🌸
+      </button>
+
+      <p class="text-center text-xs text-ink-soft">
+        First time? <button id="signup-btn" type="button" class="text-coral-500 underline">Create an account</button>
+      </p>
+    </form>
+
+    <div id="logged-in" class="hidden text-center mt-6">
+      <p class="text-ink-light mb-3">You're already logged in 🎉</p>
+      <div class="flex gap-2 justify-center">
+        <a href="/" class="px-4 py-2 bg-cream-200 rounded-full font-display font-medium text-sm">Home</a>
+        <button id="logout-btn" class="px-4 py-2 bg-coral-400 text-white rounded-full font-display font-medium text-sm">Log out</button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .login-input {
+    @apply w-full px-4 py-3 rounded-2xl bg-cream-50 shadow-soft border-2 border-transparent focus:border-coral-300 focus:outline-none text-base placeholder:text-ink-soft;
+  }
+</style>
+
+<script>
+  import { supabase } from '../lib/supabase';
+
+  const form = document.getElementById('login-form') as HTMLFormElement;
+  const emailInput = document.getElementById('email') as HTMLInputElement;
+  const passInput = document.getElementById('password') as HTMLInputElement;
+  const loginBtn = document.getElementById('login-btn') as HTMLButtonElement;
+  const signupBtn = document.getElementById('signup-btn') as HTMLButtonElement;
+  const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
+  const msg = document.getElementById('message') as HTMLElement;
+  const loggedInBox = document.getElementById('logged-in') as HTMLElement;
+
+  function show(text: string, kind: 'error' | 'success') {
+    msg.textContent = text;
+    msg.className = `p-3 rounded-2xl text-sm ${kind === 'error' ? 'bg-coral-100 text-coral-600' : 'bg-mint-100 text-emerald-700'}`;
+    msg.classList.remove('hidden');
+  }
+
+  async function refreshUI() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      form.classList.add('hidden');
+      loggedInBox.classList.remove('hidden');
+    } else {
+      form.classList.remove('hidden');
+      loggedInBox.classList.add('hidden');
+    }
+  }
+
+  refreshUI();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginBtn.disabled = true;
+    const orig = loginBtn.textContent;
+    loginBtn.textContent = 'Logging in...';
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emailInput.value,
+      password: passInput.value,
+    });
+    if (error) {
+      show(error.message, 'error');
+      loginBtn.disabled = false;
+      loginBtn.textContent = orig;
+      return;
+    }
+    show('Welcome! Redirecting...', 'success');
+    setTimeout(() => { window.location.href = '/'; }, 400);
+  });
+
+  signupBtn.addEventListener('click', async () => {
+    if (!emailInput.value || !passInput.value) {
+      show('Enter email and password first', 'error');
+      return;
+    }
+    if (passInput.value.length < 6) {
+      show('Password must be at least 6 characters', 'error');
+      return;
+    }
+    signupBtn.disabled = true;
+    const { error } = await supabase.auth.signUp({
+      email: emailInput.value,
+      password: passInput.value,
+    });
+    signupBtn.disabled = false;
+    if (error) {
+      show(error.message, 'error');
+      return;
+    }
+    show('Account created! Check your email if confirmation is required, then log in.', 'success');
+  });
+
+  logoutBtn?.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    refreshUI();
+  });
+</script>

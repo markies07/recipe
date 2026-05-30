@@ -1,7 +1,7 @@
 {
   "name": "filipino-recipes",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
@@ -13,7 +13,8 @@
   "dependencies": {
     "astro": "^5.1.1",
     "@astrojs/tailwind": "^5.1.4",
-    "tailwindcss": "^3.4.17",
-    "fuse.js": "^7.0.0"
+    "@astrojs/vercel": "^8.0.1",
+    "@supabase/supabase-js": "^2.47.10",
+    "tailwindcss": "^3.4.17"
   }
 }

@@ -1,84 +1,88 @@
 # 🍳 Lutuin Natin — Filipino Recipes
 
-A personal, static recipe website. Each recipe is one Markdown file. TikTok videos embed by just pasting the link. Searchable, mobile-friendly, dark-mode, print-friendly. Built with [Astro](https://astro.build) + [Tailwind CSS](https://tailwindcss.com). Hosts free on Vercel.
+A cute, mobile-first Filipino recipe app. Add recipes from your phone, embed TikTok videos, search by ingredient, all stored in a free Supabase database.
+
+Built with **Astro + Tailwind + Supabase**. Deployed on Vercel.
 
 ---
 
-## 🚀 Run it on your computer
+## 🚀 First-time setup (15 minutes)
 
-You need [Node.js](https://nodejs.org) (version 18 or newer) installed.
+You'll do this **once**. After that, adding recipes is just a tap on the ＋ button.
 
-```bash
-# 1. Install dependencies (one time)
-npm install
+### 1. Create a Supabase project (free)
 
-# 2. Start the dev server
-npm run dev
-```
+1. Go to [supabase.com](https://supabase.com) → sign in with GitHub.
+2. Click **"New project"**. Pick any name (e.g. `lutuin-natin`), set a strong database password (save it somewhere), pick the nearest region.
+3. Wait ~1 minute for setup.
 
-Open the URL it prints (usually `http://localhost:4321`). The site reloads as you edit files.
+### 2. Create the recipes table
 
----
+1. In your new project, click **SQL Editor** in the sidebar → **New query**.
+2. Open the file `supabase-schema.sql` from this repo, copy ALL of it.
+3. Paste into the editor → click **Run**.
+4. Click **Table Editor** in the sidebar — you should see a `recipes` table with 3 sample rows. ✅
 
-## ✍️ How to add a new recipe
+### 3. Create your login
 
-1. Go to `src/content/recipes/`.
-2. Create a new file: `<dish-name>.md` (e.g. `lumpia-shanghai.md`).
-3. Copy this template and fill it in:
+1. Click **Authentication** → **Users** → **Add user** → **Create new user**.
+2. Enter your email and a password (at least 6 chars). Tick "Auto Confirm User" so you don't need to verify email.
+3. Click **Create user**. This is the account you'll use to add/edit recipes.
 
-```markdown
----
-title: "Lumpia Shanghai"
-description: "Crispy ground pork spring rolls."
-category: "Ulam"
-tags: ["pork", "fried", "party food"]
-prepTime: "20 mins"
-cookTime: "15 mins"
-servings: 6
-difficulty: "Easy"
-image: "https://link-to-photo.jpg"
-tiktok: "https://www.tiktok.com/@someone/video/1234567890123456789"
-date: 2026-06-01
----
+### 4. Copy your Supabase keys
 
-## Ingredients
+1. Click **Settings** (gear icon) → **API**.
+2. Copy these two values:
+   - **Project URL** (looks like `https://abcd1234.supabase.co`)
+   - **anon public** key (a long string)
 
-- ...
+### 5. Set up local environment (optional — only if you want to run locally)
 
-## Instructions
+1. Copy `.env.example` to `.env`.
+2. Paste your URL and anon key.
+3. Run:
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Open `http://localhost:4321`.
 
-1. ...
-```
+### 6. Deploy to Vercel
 
-That's it — save the file, refresh, and the new recipe shows up on the homepage and in search automatically.
-
-### Field reference
-
-| Field | Required? | Notes |
-|-------|-----------|-------|
-| `title` | ✅ | Name of the dish |
-| `category` | ✅ | e.g. `Ulam`, `Sabaw`, `Pancit`, `Kakanin`, `Dessert`, `Merienda` |
-| `description` | optional | Shown as subtitle |
-| `tags` | optional | List of tags for search |
-| `prepTime` / `cookTime` | optional | e.g. `"15 mins"` |
-| `servings` | optional | Number |
-| `difficulty` | optional | `Easy`, `Medium`, or `Hard` |
-| `image` | optional | URL of dish photo |
-| `tiktok` | optional | **Just paste the full TikTok video link** — it embeds the playable video |
-| `featured` | optional | `true` if you want to highlight it |
-| `date` | optional | YYYY-MM-DD — newer shows first |
+1. Go to [vercel.com](https://vercel.com) → your `recipe` project.
+2. **Settings → Environment Variables** → add these two:
+   - `PUBLIC_SUPABASE_URL` = your project URL
+   - `PUBLIC_SUPABASE_ANON_KEY` = your anon key
+3. Click **Deployments** → click the latest one → **Redeploy**.
+4. Done! Open your Vercel URL on your phone. 📱
 
 ---
 
-## 🌐 Deploy free to Vercel
+## ✍️ How to add a recipe (on your phone)
 
-1. Push this folder to a **GitHub** repo.
-2. Go to [vercel.com](https://vercel.com) and sign in with GitHub.
-3. Click **"Add New Project"** → import your repo.
-4. Vercel auto-detects Astro. Just click **Deploy**.
-5. Done — you get a URL like `your-recipes.vercel.app`.
+1. Open the site → tap **Login** (URL: `/login`) → log in with the email/password you set up.
+2. Stay logged in (the site remembers you).
+3. Tap the big **＋** button at the bottom.
+4. Fill in title, category, ingredients, instructions.
+5. Paste a TikTok link in the TikTok field — it'll auto-embed the video.
+6. Paste a photo URL if you have one (long-press an image online → "Copy image link").
+7. Tap **Save recipe** — done! ✨
 
-After that, every time you `git push` a new recipe, Vercel rebuilds and publishes automatically.
+To **edit** or **delete**: open any recipe → tap ✏️ or 🗑️ in the top-right (visible only when logged in).
+
+---
+
+## ✨ Features
+
+- 📱 **Mobile-first cute UI** — pastel pinks/peaches, rounded "Fredoka" + "Quicksand" fonts, sticky bottom nav
+- 🔎 **Instant search** by name, ingredient, or tag
+- 🏷️ **Category filter** — Ulam, Sabaw, Pancit, Kakanin, Dessert, Merienda, etc.
+- 📹 **TikTok embed** — paste link, it plays on the page
+- 🎲 **Random recipe** — "Surprise me" button
+- ⭐ **Featured** section on home
+- 🖨️ **Print-friendly** view
+- 🔒 **Auth-gated editing** — public can view; only you can add/edit/delete
+- ☁️ **Cloud storage** — recipes synced across all your devices via Supabase
 
 ---
 
@@ -86,36 +90,39 @@ After that, every time you `git push` a new recipe, Vercel rebuilds and publishe
 
 ```
 recipe/
+├─ supabase-schema.sql         ← Run this in Supabase SQL Editor (one time)
 ├─ src/
-│  ├─ content/
-│  │  └─ recipes/          ← Your recipe .md files live here
-│  ├─ components/          ← Reusable UI (cards, TikTok embed)
-│  ├─ layouts/             ← Page shell (header, footer)
-│  ├─ pages/               ← URL routes
-│  │  ├─ index.astro       ← Homepage (search + grid)
-│  │  ├─ random.astro      ← 🎲 random recipe redirect
-│  │  └─ recipes/[slug].astro  ← Individual recipe page
-│  ├─ styles/global.css
-│  └─ content.config.ts    ← Recipe schema (what fields are allowed)
-├─ public/                  ← Static files (favicon, etc.)
-├─ astro.config.mjs
-├─ tailwind.config.mjs
+│  ├─ lib/supabase.ts          ← Supabase client init
+│  ├─ components/
+│  │  ├─ RecipeCard.astro
+│  │  ├─ RecipeForm.astro      ← Shared add/edit form
+│  │  └─ TikTokEmbed.astro
+│  ├─ layouts/Layout.astro     ← Header + mobile bottom nav
+│  ├─ pages/
+│  │  ├─ index.astro           ← Home (list + search)
+│  │  ├─ login.astro           ← Email/password login
+│  │  ├─ add.astro             ← Add recipe form
+│  │  ├─ random.astro          ← Random redirect
+│  │  ├─ search.astro          ← Redirect to home search
+│  │  ├─ recipes/[id].astro    ← Recipe detail (with TikTok)
+│  │  └─ edit/[id].astro       ← Edit recipe form
+│  └─ styles/global.css
+├─ public/                     ← Static assets (favicon)
+├─ astro.config.mjs            ← Vercel SSR adapter
+├─ tailwind.config.mjs         ← Cute color palette
 ├─ vercel.json
 └─ package.json
 ```
 
 ---
 
-## ✨ Features built-in
+## 🛠️ Tech
 
-- 🔎 **Instant search** by name, ingredient, or tag (works offline once loaded)
-- 🏷️ **Category filter** chips
-- 📹 **TikTok embed** — paste the link, it plays on the page
-- 🎲 **"Surprise me"** random recipe button
-- 🌙 **Dark mode** toggle (remembers your choice)
-- 🖨️ **Print-friendly** view (clean, no header/footer when printed)
-- 📱 **Mobile-friendly** — works great on your phone while cooking
+- **Astro 5** (SSR mode on Vercel)
+- **Tailwind CSS** with custom pastel palette
+- **Supabase** (PostgreSQL + Auth + Row Level Security)
+- **Fonts:** Fredoka (display) + Quicksand (body) + Caveat (handwritten accents)
 
 ---
 
-Happy cooking! 🇵🇭
+Happy cooking! 🇵🇭🌸
