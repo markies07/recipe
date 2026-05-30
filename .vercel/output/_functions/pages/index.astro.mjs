@@ -3,7 +3,7 @@ import { a2 as createComponent, aa as maybeRenderHead, _ as addAttribute, al as 
 import 'piccolore';
 import { $ as $$Layout } from '../chunks/Layout_BgeYfYJl.mjs';
 import 'clsx';
-import { s as supabase } from '../chunks/supabase_kHBcvSmR.mjs';
+import { a as supabaseConfigured, s as supabase } from '../chunks/supabase_ByrsHy-1.mjs';
 /* empty css                                 */
 export { renderers } from '../renderers.mjs';
 
@@ -31,7 +31,15 @@ const $$RecipeCard = createComponent(($$result, $$props, $$slots) => {
 }, "C:/Users/itamp/OneDrive/Desktop/recipe/src/components/RecipeCard.astro", void 0);
 
 const $$Index = createComponent(async ($$result, $$props, $$slots) => {
-  const { data, error } = await supabase.from("recipes").select("*").order("created_at", { ascending: false });
+  let data = null;
+  let error = null;
+  if (!supabaseConfigured) {
+    error = { message: "PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY environment variables are not set on this deployment. Add them in Vercel \u2192 Settings \u2192 Environment Variables, then Redeploy WITHOUT cache." };
+  } else {
+    const res = await supabase.from("recipes").select("*").order("created_at", { ascending: false });
+    data = res.data;
+    error = res.error;
+  }
   const recipes = data ?? [];
   const categories = Array.from(new Set(recipes.map((r) => r.category))).sort();
   const featured = recipes.filter((r) => r.featured).slice(0, 3);

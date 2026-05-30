@@ -3,18 +3,26 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 const url = import.meta.env.PUBLIC_SUPABASE_URL;
 const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
-if (!url || !anonKey) {
+export const supabaseConfigured = Boolean(url && anonKey);
+
+if (!supabaseConfigured) {
   console.warn(
     '[supabase] PUBLIC_SUPABASE_URL or PUBLIC_SUPABASE_ANON_KEY missing. Set them in .env (local) or Vercel project settings.'
   );
 }
 
-export const supabase: SupabaseClient = createClient(url ?? '', anonKey ?? '', {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-  },
-});
+// Use harmless placeholders if missing so the module doesn't throw at import time.
+// We still surface a clear error in the UI via supabaseConfigured.
+export const supabase: SupabaseClient = createClient(
+  url || 'https://placeholder.supabase.co',
+  anonKey || 'placeholder-key',
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  }
+);
 
 export type Recipe = {
   id: string;

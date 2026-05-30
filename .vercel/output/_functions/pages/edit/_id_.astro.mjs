@@ -3,7 +3,7 @@ import { a2 as createComponent, ad as renderComponent, al as renderTemplate, a1 
 import 'piccolore';
 import { $ as $$Layout } from '../../chunks/Layout_BgeYfYJl.mjs';
 import { $ as $$RecipeForm } from '../../chunks/RecipeForm_Bkx7QkNa.mjs';
-import { s as supabase } from '../../chunks/supabase_kHBcvSmR.mjs';
+import { s as supabase } from '../../chunks/supabase_ByrsHy-1.mjs';
 export { renderers } from '../../renderers.mjs';
 
 const $$Astro = createAstro();

@@ -2,7 +2,7 @@
 import { a2 as createComponent, a1 as createAstro } from '../chunks/astro/server_BkipXa3h.mjs';
 import 'piccolore';
 import 'clsx';
-import { s as supabase } from '../chunks/supabase_kHBcvSmR.mjs';
+import { s as supabase } from '../chunks/supabase_ByrsHy-1.mjs';
 export { renderers } from '../renderers.mjs';
 
 const $$Astro = createAstro();

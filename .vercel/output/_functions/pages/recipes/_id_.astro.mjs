@@ -3,7 +3,7 @@ import { a2 as createComponent, al as renderTemplate, _ as addAttribute, aa as m
 import 'piccolore';
 import { $ as $$Layout } from '../../chunks/Layout_BgeYfYJl.mjs';
 import 'clsx';
-import { s as supabase } from '../../chunks/supabase_kHBcvSmR.mjs';
+import { s as supabase } from '../../chunks/supabase_ByrsHy-1.mjs';
 export { renderers } from '../../renderers.mjs';
 
 var __freeze = Object.freeze;
