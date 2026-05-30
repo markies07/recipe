@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const recipes = await getCollection('recipes');
+const slugs = recipes.map(r => r.id.replace(/\.md$/, ''));
+---
+
+<Layout title="Surprise me — Lutuin Natin">
+  <div class="text-center py-16">
+    <p class="text-6xl mb-4">🎲</p>
+    <p class="text-xl">Picking a random recipe for you...</p>
+  </div>
+
+  <script define:vars={{ slugs }}>
+    const pick = slugs[Math.floor(Math.random() * slugs.length)];
+    if (pick) {
+      window.location.replace(`/recipes/${pick}`);
+    }
+  </script>
+</Layout>

@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-orange-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100;
+  }
+}
+
+@layer components {
+  .prose-recipe h2 {
+    @apply text-2xl font-display font-bold mt-8 mb-4 text-brand-700 dark:text-brand-300;
+  }
+  .prose-recipe h3 {
+    @apply text-xl font-semibold mt-6 mb-3;
+  }
+  .prose-recipe ul {
+    @apply list-disc pl-6 space-y-1 my-4;
+  }
+  .prose-recipe ol {
+    @apply list-decimal pl-6 space-y-3 my-4;
+  }
+  .prose-recipe p {
+    @apply my-3 leading-relaxed;
+  }
+  .prose-recipe strong {
+    @apply font-semibold text-brand-700 dark:text-brand-300;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { @apply bg-white text-black; }
+}

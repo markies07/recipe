@@ -1,0 +1,38 @@
+---
+interface Props {
+  url: string;
+}
+
+const { url } = Astro.props;
+
+// Pull the numeric video ID out of any TikTok video URL.
+const match = url.match(/\/video\/(\d+)/);
+const videoId = match ? match[1] : null;
+
+// Pull the username (the @handle) so the official embed renders attribution.
+const userMatch = url.match(/@([^/]+)/);
+const username = userMatch ? userMatch[1] : 'tiktok';
+---
+
+{videoId ? (
+  <div class="tiktok-wrapper my-6 flex justify-center">
+    <blockquote
+      class="tiktok-embed"
+      cite={url}
+      data-video-id={videoId}
+      style="max-width: 605px; min-width: 325px; margin: 0 auto;"
+    >
+      <section>
+        <a target="_blank" rel="noopener" href={`https://www.tiktok.com/@${username}/video/${videoId}`}>
+          Watch on TikTok
+        </a>
+      </section>
+    </blockquote>
+    <script async src="https://www.tiktok.com/embed.js"></script>
+  </div>
+) : (
+  <div class="my-6 p-4 rounded-lg bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 text-sm">
+    ⚠️ Could not parse TikTok link. Paste a full URL like
+    <code class="font-mono text-xs">https://www.tiktok.com/@user/video/123...</code>
+  </div>
+)}
