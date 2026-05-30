@@ -1,5 +1,6 @@
 ---
 import type { Recipe } from '../lib/supabase';
+import Icon from './Icon.astro';
 
 interface Props {
   recipe?: Recipe | null;
@@ -7,32 +8,37 @@ interface Props {
 }
 
 const { recipe = null, mode } = Astro.props;
-const heading = mode === 'add' ? 'Add a new recipe 🌷' : 'Edit recipe ✨';
+const heading = mode === 'add' ? 'New recipe' : 'Edit recipe';
 const submitLabel = mode === 'add' ? 'Save recipe' : 'Save changes';
 ---
 
 <form id="recipe-form" data-mode={mode} data-id={recipe?.id ?? ''} class="space-y-5">
-  <h1 class="font-display text-2xl sm:text-3xl font-semibold text-ink mb-1">{heading}</h1>
-  <p class="text-ink-light text-sm">Fill in what you have — only title & category are required.</p>
+  <header>
+    <h1 class="font-display text-2xl sm:text-3xl font-semibold text-ink tracking-tight">{heading}</h1>
+    <p class="text-ink-muted text-sm mt-1">Only title and category are required.</p>
+  </header>
 
-  <div id="auth-warning" class="hidden p-4 bg-butter-100 border border-butter-200 rounded-2xl text-sm">
-    <p class="font-semibold mb-1">🔒 You need to log in first.</p>
-    <a href="/login" class="text-coral-500 underline">Go to login →</a>
+  <div id="auth-warning" class="hidden p-4 bg-accent-50 border border-accent-100 rounded-xl text-sm">
+    <p class="font-medium text-ink mb-1 flex items-center gap-2">
+      <Icon name="alert" size={16} />
+      You need to log in first
+    </p>
+    <a href="/login" class="text-accent-500 underline text-[13px]">Go to login</a>
   </div>
 
   <div>
-    <label class="block font-display font-medium text-sm mb-1.5 text-ink">Title <span class="text-coral-400">*</span></label>
+    <label class="block font-medium text-sm mb-1.5 text-ink">Title <span class="text-accent-400">*</span></label>
     <input name="title" type="text" required value={recipe?.title ?? ''} placeholder="Chicken Adobo" class="input" />
   </div>
 
   <div>
-    <label class="block font-display font-medium text-sm mb-1.5 text-ink">Description</label>
-    <input name="description" type="text" value={recipe?.description ?? ''} placeholder="A short one-liner about the dish" class="input" />
+    <label class="block font-medium text-sm mb-1.5 text-ink">Description</label>
+    <input name="description" type="text" value={recipe?.description ?? ''} placeholder="A short one-liner" class="input" />
   </div>
 
   <div class="grid grid-cols-2 gap-3">
     <div>
-      <label class="block font-display font-medium text-sm mb-1.5 text-ink">Category <span class="text-coral-400">*</span></label>
+      <label class="block font-medium text-sm mb-1.5 text-ink">Category <span class="text-accent-400">*</span></label>
       <select name="category" required class="input">
         {['Ulam', 'Sabaw', 'Pancit', 'Kakanin', 'Dessert', 'Merienda', 'Almusal', 'Inumin'].map(c => (
           <option value={c} selected={recipe?.category === c}>{c}</option>
@@ -40,7 +46,7 @@ const submitLabel = mode === 'add' ? 'Save recipe' : 'Save changes';
       </select>
     </div>
     <div>
-      <label class="block font-display font-medium text-sm mb-1.5 text-ink">Difficulty</label>
+      <label class="block font-medium text-sm mb-1.5 text-ink">Difficulty</label>
       <select name="difficulty" class="input">
         <option value="">—</option>
         {['Easy', 'Medium', 'Hard'].map(d => (
@@ -51,61 +57,61 @@ const submitLabel = mode === 'add' ? 'Save recipe' : 'Save changes';
   </div>
 
   <div>
-    <label class="block font-display font-medium text-sm mb-1.5 text-ink">Tags <span class="text-ink-soft font-normal">(comma-separated)</span></label>
+    <label class="block font-medium text-sm mb-1.5 text-ink">Tags <span class="text-ink-soft font-normal">(comma-separated)</span></label>
     <input name="tags" type="text" value={recipe?.tags?.join(', ') ?? ''} placeholder="chicken, classic, vinegar" class="input" />
   </div>
 
   <div class="grid grid-cols-3 gap-3">
     <div>
-      <label class="block font-display font-medium text-sm mb-1.5 text-ink">Prep</label>
+      <label class="block font-medium text-sm mb-1.5 text-ink">Prep</label>
       <input name="prep_time" type="text" value={recipe?.prep_time ?? ''} placeholder="10 mins" class="input" />
     </div>
     <div>
-      <label class="block font-display font-medium text-sm mb-1.5 text-ink">Cook</label>
+      <label class="block font-medium text-sm mb-1.5 text-ink">Cook</label>
       <input name="cook_time" type="text" value={recipe?.cook_time ?? ''} placeholder="40 mins" class="input" />
     </div>
     <div>
-      <label class="block font-display font-medium text-sm mb-1.5 text-ink">Servings</label>
+      <label class="block font-medium text-sm mb-1.5 text-ink">Servings</label>
       <input name="servings" type="number" min="1" value={recipe?.servings ?? ''} placeholder="4" class="input" />
     </div>
   </div>
 
   <div>
-    <label class="block font-display font-medium text-sm mb-1.5 text-ink">Photo URL</label>
+    <label class="block font-medium text-sm mb-1.5 text-ink">Photo URL</label>
     <input name="image_url" type="url" value={recipe?.image_url ?? ''} placeholder="https://..." class="input" />
-    <p class="text-xs text-ink-soft mt-1">Tip: long-press a photo online → Copy image link</p>
   </div>
 
   <div>
-    <label class="block font-display font-medium text-sm mb-1.5 text-ink">TikTok video link 📹</label>
+    <label class="block font-medium text-sm mb-1.5 text-ink">TikTok video URL</label>
     <input name="tiktok_url" type="url" value={recipe?.tiktok_url ?? ''} placeholder="https://www.tiktok.com/@user/video/..." class="input" />
-    <p class="text-xs text-ink-soft mt-1">Just paste the share link — it'll play on the recipe page</p>
+    <p class="text-xs text-ink-soft mt-1">Paste a TikTok video link — it embeds automatically.</p>
   </div>
 
   <div>
-    <label class="block font-display font-medium text-sm mb-1.5 text-ink">Ingredients</label>
-    <textarea name="ingredients" rows="6" placeholder={'1 kg chicken\n1/2 cup soy sauce\n3 bay leaves\n...'} class="input font-body resize-none">{recipe?.ingredients ?? ''}</textarea>
-    <p class="text-xs text-ink-soft mt-1">One ingredient per line</p>
+    <label class="block font-medium text-sm mb-1.5 text-ink">Ingredients</label>
+    <textarea name="ingredients" rows="6" placeholder={'1 kg chicken\n1/2 cup soy sauce\n3 bay leaves'} class="input font-body resize-none">{recipe?.ingredients ?? ''}</textarea>
+    <p class="text-xs text-ink-soft mt-1">One per line</p>
   </div>
 
   <div>
-    <label class="block font-display font-medium text-sm mb-1.5 text-ink">Instructions</label>
-    <textarea name="instructions" rows="8" placeholder={'Marinate the chicken in soy sauce.\nSear in a hot pan.\nAdd water and simmer 25 minutes.\n...'} class="input font-body resize-none">{recipe?.instructions ?? ''}</textarea>
+    <label class="block font-medium text-sm mb-1.5 text-ink">Instructions</label>
+    <textarea name="instructions" rows="8" placeholder={'Marinate the chicken.\nSear in a hot pan.\nAdd water and simmer.'} class="input font-body resize-none">{recipe?.instructions ?? ''}</textarea>
     <p class="text-xs text-ink-soft mt-1">One step per line</p>
   </div>
 
   <label class="flex items-center gap-2 cursor-pointer select-none">
-    <input name="featured" type="checkbox" checked={recipe?.featured ?? false} class="w-5 h-5 accent-coral-400 rounded" />
-    <span class="font-display font-medium text-sm text-ink">⭐ Featured on home page</span>
+    <input name="featured" type="checkbox" checked={recipe?.featured ?? false} class="w-4 h-4 accent-ink rounded" />
+    <span class="text-sm text-ink">Feature on home page</span>
   </label>
 
-  <div id="form-message" class="hidden p-3 rounded-2xl text-sm"></div>
+  <div id="form-message" class="hidden p-3 rounded-xl text-sm"></div>
 
   <div class="flex gap-2 pt-2">
-    <a href={recipe ? `/recipes/${recipe.id}` : '/'} class="flex-1 px-4 py-3 bg-cream-200 hover:bg-cream-300 text-ink font-display font-medium rounded-full transition text-center">
+    <a href={recipe ? `/recipes/${recipe.id}` : '/'} class="flex-1 inline-flex items-center justify-center px-4 py-3 bg-sunken hover:bg-border text-ink font-medium rounded-full transition text-sm">
       Cancel
     </a>
-    <button id="submit-btn" type="submit" class="flex-1 px-4 py-3 bg-coral-400 hover:bg-coral-500 text-white font-display font-medium rounded-full shadow-cute transition">
+    <button id="submit-btn" type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-ink hover:bg-ink/90 text-canvas font-medium rounded-full transition text-sm">
+      <Icon name="check" size={16} />
       {submitLabel}
     </button>
   </div>
@@ -113,7 +119,7 @@ const submitLabel = mode === 'add' ? 'Save recipe' : 'Save changes';
 
 <style>
   .input {
-    @apply w-full px-4 py-3 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-coral-300 focus:outline-none text-base placeholder:text-ink-soft;
+    @apply w-full px-4 py-3 rounded-xl bg-surface border border-border focus:border-ink focus:outline-none text-[15px] placeholder:text-ink-soft transition;
   }
 </style>
 
@@ -128,7 +134,7 @@ const submitLabel = mode === 'add' ? 'Save recipe' : 'Save changes';
   function showMessage(text: string, kind: 'error' | 'success') {
     if (!msg) return;
     msg.textContent = text;
-    msg.className = `p-3 rounded-2xl text-sm ${kind === 'error' ? 'bg-coral-100 text-coral-600' : 'bg-mint-100 text-emerald-700'}`;
+    msg.className = `p-3 rounded-xl text-sm ${kind === 'error' ? 'bg-red-50 text-red-700 border border-red-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-100'}`;
     msg.classList.remove('hidden');
   }
 
@@ -150,7 +156,7 @@ const submitLabel = mode === 'add' ? 'Save recipe' : 'Save changes';
     if (!form || !submitBtn) return;
 
     submitBtn.disabled = true;
-    const originalLabel = submitBtn.textContent;
+    const originalHTML = submitBtn.innerHTML;
     submitBtn.textContent = 'Saving...';
 
     const fd = new FormData(form);
@@ -181,15 +187,15 @@ const submitLabel = mode === 'add' ? 'Save recipe' : 'Save changes';
     }
 
     if (result.error) {
-      showMessage('Oops! ' + result.error.message, 'error');
+      showMessage(result.error.message, 'error');
       submitBtn.disabled = false;
-      submitBtn.textContent = originalLabel;
+      submitBtn.innerHTML = originalHTML;
       return;
     }
 
-    showMessage('Saved! Redirecting...', 'success');
+    showMessage('Saved.', 'success');
     setTimeout(() => {
       window.location.href = `/recipes/${result.data?.id ?? ''}`;
-    }, 500);
+    }, 400);
   });
 </script>

@@ -7,73 +7,36 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-cream-100 text-ink font-body;
-    background-image:
-      radial-gradient(at 10% 0%, rgba(255, 196, 203, 0.4) 0px, transparent 50%),
-      radial-gradient(at 90% 100%, rgba(255, 234, 217, 0.6) 0px, transparent 50%);
-    background-attachment: fixed;
+    @apply bg-canvas text-ink font-body antialiased;
     min-height: 100vh;
   }
   ::selection {
-    @apply bg-coral-200 text-ink;
+    @apply bg-accent-100 text-ink;
   }
 }
 
-@layer components {
-  .prose-recipe h2 {
-    @apply text-2xl font-display font-semibold mt-8 mb-4 text-coral-500 flex items-center gap-2;
-  }
-  .prose-recipe h3 {
-    @apply text-xl font-display font-semibold mt-6 mb-3 text-peach-400;
-  }
-  .prose-recipe ul {
-    @apply list-none pl-0 space-y-2 my-4;
-  }
-  .prose-recipe ul li {
-    @apply pl-7 relative leading-relaxed;
-  }
-  .prose-recipe ul li::before {
-    content: "🌸";
-    @apply absolute left-0 top-0 text-sm;
-  }
-  .prose-recipe ol {
-    @apply list-none pl-0 space-y-4 my-4 counter-reset-[step];
-  }
-  .prose-recipe ol {
-    counter-reset: step;
-  }
-  .prose-recipe ol li {
-    @apply pl-12 relative leading-relaxed bg-white/60 rounded-2xl p-4 shadow-soft;
-    counter-increment: step;
-  }
-  .prose-recipe ol li::before {
-    content: counter(step);
-    @apply absolute left-3 top-3 w-7 h-7 bg-coral-400 text-white font-display font-semibold rounded-full flex items-center justify-center text-sm shadow-cute;
-  }
-  .prose-recipe p {
-    @apply my-3 leading-relaxed;
-  }
-  .prose-recipe strong {
-    @apply font-semibold text-coral-500;
-  }
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { scrollbar-width: none; }
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: theme('colors.cream.100');
+  background: theme('colors.canvas');
 }
 ::-webkit-scrollbar-thumb {
-  background: theme('colors.coral.200');
+  background: theme('colors.border.strong');
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: theme('colors.coral.300');
+  background: theme('colors.ink.soft');
 }
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white !important; background-image: none !important; }
+  body { background: white !important; }
 }

@@ -1,41 +1,53 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
 ---
 
-<Layout title="Login — Lutuin Natin" showBottomNav={false}>
+<Layout title="Login — Recipe" showBottomNav={false}>
   <div class="max-w-sm mx-auto pt-6">
     <div class="text-center mb-6">
-      <p class="text-5xl mb-2">🍳</p>
-      <h1 class="font-display text-2xl font-semibold text-ink">Welcome back!</h1>
-      <p class="text-ink-light text-sm mt-1">Log in to add and edit your recipes</p>
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-sunken text-ink mb-3">
+        <Icon name="log-in" size={22} />
+      </div>
+      <h1 class="font-display text-2xl font-semibold text-ink tracking-tight">Log in</h1>
+      <p class="text-ink-muted text-sm mt-1">Required to add or edit recipes</p>
     </div>
 
-    <form id="login-form" class="bg-white rounded-3xl shadow-cute p-6 space-y-4">
+    <form id="login-form" class="bg-surface rounded-2xl shadow-card border border-border p-6 space-y-4">
       <div>
-        <label class="block font-display font-medium text-sm mb-1.5 text-ink">Email</label>
+        <label class="block font-medium text-sm mb-1.5 text-ink">Email</label>
         <input id="email" type="email" required placeholder="you@email.com" class="login-input" autocomplete="email" />
       </div>
       <div>
-        <label class="block font-display font-medium text-sm mb-1.5 text-ink">Password</label>
+        <label class="block font-medium text-sm mb-1.5 text-ink">Password</label>
         <input id="password" type="password" required placeholder="••••••••" class="login-input" autocomplete="current-password" minlength="6" />
       </div>
 
-      <div id="message" class="hidden p-3 rounded-2xl text-sm"></div>
+      <div id="message" class="hidden p-3 rounded-xl text-sm"></div>
 
-      <button id="login-btn" type="submit" class="w-full bg-coral-400 hover:bg-coral-500 text-white font-display font-medium py-3 rounded-full shadow-cute transition">
-        Log in 🌸
+      <button id="login-btn" type="submit" class="w-full bg-ink hover:bg-ink/90 text-canvas font-medium py-3 rounded-full transition">
+        Log in
       </button>
 
-      <p class="text-center text-xs text-ink-soft">
-        First time? <button id="signup-btn" type="button" class="text-coral-500 underline">Create an account</button>
+      <p class="text-center text-xs text-ink-muted">
+        First time? <button id="signup-btn" type="button" class="text-ink underline font-medium">Create account</button>
       </p>
     </form>
 
     <div id="logged-in" class="hidden text-center mt-6">
-      <p class="text-ink-light mb-3">You're already logged in 🎉</p>
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-sunken text-ink mb-3">
+        <Icon name="check" size={22} />
+      </div>
+      <p class="text-ink-muted mb-3 text-sm">You're logged in.</p>
       <div class="flex gap-2 justify-center">
-        <a href="/" class="px-4 py-2 bg-cream-200 rounded-full font-display font-medium text-sm">Home</a>
-        <button id="logout-btn" class="px-4 py-2 bg-coral-400 text-white rounded-full font-display font-medium text-sm">Log out</button>
+        <a href="/" class="inline-flex items-center gap-2 px-4 py-2 bg-sunken hover:bg-border rounded-full text-sm font-medium text-ink transition">
+          <Icon name="home" size={14} />
+          Home
+        </a>
+        <button id="logout-btn" class="inline-flex items-center gap-2 px-4 py-2 bg-ink hover:bg-ink/90 text-canvas rounded-full text-sm font-medium transition">
+          <Icon name="log-out" size={14} />
+          Log out
+        </button>
       </div>
     </div>
   </div>
@@ -43,7 +55,7 @@ import Layout from '../layouts/Layout.astro';
 
 <style>
   .login-input {
-    @apply w-full px-4 py-3 rounded-2xl bg-cream-50 shadow-soft border-2 border-transparent focus:border-coral-300 focus:outline-none text-base placeholder:text-ink-soft;
+    @apply w-full px-4 py-3 rounded-xl bg-canvas border border-border focus:border-ink focus:outline-none text-[15px] placeholder:text-ink-soft transition;
   }
 </style>
 
@@ -61,7 +73,7 @@ import Layout from '../layouts/Layout.astro';
 
   function show(text: string, kind: 'error' | 'success') {
     msg.textContent = text;
-    msg.className = `p-3 rounded-2xl text-sm ${kind === 'error' ? 'bg-coral-100 text-coral-600' : 'bg-mint-100 text-emerald-700'}`;
+    msg.className = `p-3 rounded-xl text-sm border ${kind === 'error' ? 'bg-red-50 text-red-700 border-red-100' : 'bg-emerald-50 text-emerald-700 border-emerald-100'}`;
     msg.classList.remove('hidden');
   }
 
@@ -93,7 +105,7 @@ import Layout from '../layouts/Layout.astro';
       loginBtn.textContent = orig;
       return;
     }
-    show('Welcome! Redirecting...', 'success');
+    show('Logged in.', 'success');
     setTimeout(() => { window.location.href = '/'; }, 400);
   });
 
@@ -116,7 +128,7 @@ import Layout from '../layouts/Layout.astro';
       show(error.message, 'error');
       return;
     }
-    show('Account created! Check your email if confirmation is required, then log in.', 'success');
+    show('Account created. Check email for confirmation if required.', 'success');
   });
 
   logoutBtn?.addEventListener('click', async () => {
